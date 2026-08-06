@@ -107,22 +107,58 @@ const Contact = () => {
     };
   }, [loaded]);
 
-  const sendEmail = (e) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const sendEmail = async (e) => {
     e.preventDefault();
-    emailjs
-      .sendForm(
-        "service_ezep6zg",
-        "template_6fbergt",
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
+    const publicKey = "0GSfZwE2fSCw9lqcZ";
+    const serviceId = "service_ezep6zg";
+    const templateId = "template_6fbergt";
+
+    try {
+      emailjs.init({ publicKey });
+
+      await emailjs.sendForm(
+        serviceId,
+        templateId,
         formRef.current,
-        "0GSfZwE2fSCw9lqcZ"
-      )
-      .then(() => {
+        { publicKey }
+      );
+      toast.success("TRANSMISSION_COMPLETE 🚀");
+      formRef.current.reset();
+    } catch (err1) {
+      console.warn("sendForm failed, attempting send fallback...", err1);
+      try {
+        const formData = new FormData(formRef.current);
+        const name = formData.get("name") || "";
+        const email = formData.get("email") || "";
+        const message = formData.get("message") || "";
+
+        await emailjs.send(
+          serviceId,
+          templateId,
+          {
+            name,
+            from_name: name,
+            email,
+            from_email: email,
+            reply_to: email,
+            message,
+          },
+          { publicKey }
+        );
         toast.success("TRANSMISSION_COMPLETE 🚀");
         formRef.current.reset();
-      })
-      .catch((err) => {
+      } catch (err2) {
+        console.error("EmailJS transmission error:", err2);
         toast.error("CONNECTION_FAILURE ❌");
-      });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -260,14 +296,17 @@ const Contact = () => {
 
               <div className="flex justify-center md:justify-end">
                 <motion.button
-                whileHover={{ scale: 1.05, boxShadow: "0 0 50px rgba(6, 182, 212, 0.3)" }}
-                whileTap={{ scale: 0.95 }}
-                type="submit"
-                className="group w-full md:w-auto flex items-center justify-center space-x-6 bg-cyan-600 text-black font-black text-[11px] uppercase tracking-[0.6em] px-8 md:px-24 py-4 md:py-6 shadow-2xl transition-all"
-              >
-                <span>TRANSMIT</span>
-                <FiSend className="text-lg transition-transform group-hover:translate-x-1" />
-              </motion.button>
+                  whileHover={{ scale: isSubmitting ? 1 : 1.05, boxShadow: "0 0 50px rgba(6, 182, 212, 0.3)" }}
+                  whileTap={{ scale: isSubmitting ? 1 : 0.95 }}
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={`group w-full md:w-auto flex items-center justify-center space-x-6 bg-cyan-600 text-black font-black text-[11px] uppercase tracking-[0.6em] px-8 md:px-24 py-4 md:py-6 shadow-2xl transition-all ${
+                    isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+                  }`}
+                >
+                  <span>{isSubmitting ? "TRANSMITTING..." : "TRANSMIT"}</span>
+                  <FiSend className={`text-lg transition-transform ${isSubmitting ? "animate-pulse" : "group-hover:translate-x-1"}`} />
+                </motion.button>
               </div>
             </form>
           </motion.div>
