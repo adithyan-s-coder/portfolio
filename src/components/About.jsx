@@ -106,7 +106,9 @@ export default function About() {
                     <a 
                         href="/resume.pdf" 
                         download="Adithyan_S_Resume.pdf"
-                        className="flex md:inline-flex justify-center items-center space-x-6 px-8 md:px-12 py-4 bg-blue-600 text-white font-bold text-xs uppercase tracking-widest hover:bg-blue-700 transition-all duration-300 rounded-full shadow-lg shadow-blue-900/20 w-full md:w-auto"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex md:inline-flex justify-center items-center space-x-6 px-8 md:px-12 py-4 bg-blue-600 text-white font-bold text-xs uppercase tracking-widest hover:bg-blue-700 transition-all duration-300 rounded-full shadow-lg shadow-blue-900/20 w-full md:w-auto cursor-pointer"
                     >
                         <span>Download Resume</span>
                         <FiDownload size={16} />
