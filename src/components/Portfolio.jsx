@@ -14,7 +14,7 @@ const projectData = [
     image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&q=80&w=800",
     title: "Event Budget App",
     tags: ["Responsive Design", "Web App"],
-    link: "#",
+    link: "https://event-budget-analyzerr.vercel.app/",
     github: "https://github.com/adithyan-s-coder/Event-budget-analyzer.git",
   },
   {
