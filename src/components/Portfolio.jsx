@@ -1,5 +1,5 @@
 import React from "react";
-import { FiGithub, FiExternalLink } from "react-icons/fi";
+import { FiGithub, FiExternalLink, FiDownload } from "react-icons/fi";
 import { motion } from "framer-motion";
 
 const projectData = [
@@ -20,9 +20,11 @@ const projectData = [
   {
     image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=800",
     title: "Digital Outpass System",
-    tags: ["HTML", "CSS", "JavaScript", "MySQL"],
+    tags: ["HTML", "CSS", "JavaScript", "MySQL", "Mobile App"],
     link: "https://digital-outpass.onrender.com",
     github: "https://github.com/adithyan-s-coder/Digital_outpass.git",
+    apk: "/digital-outpass.apk",
+    apkFilename: "Digital-Outpass-System.apk",
   },
 ];
 
@@ -74,13 +76,25 @@ const Portfolio = () => {
                   </span>
                 ))}
               </div>
-              <div className="flex gap-4">
+              <div className="flex flex-wrap items-center gap-4">
                 <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label="Github Repository" className="p-3 bg-white/5 text-white rounded-xl hover:bg-blue-600 transition-all border border-white/10">
                   <FiGithub size={20} />
                 </a>
                 <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label="Live Demo" className="p-3 bg-white/5 text-white rounded-xl hover:bg-blue-600 transition-all border border-white/10">
                   <FiExternalLink size={20} />
                 </a>
+                {project.apk && (
+                  <a
+                    href={project.apk}
+                    download={project.apkFilename}
+                    type="application/vnd.android.package-archive"
+                    aria-label={`Download ${project.title} Mobile App APK`}
+                    className="inline-flex items-center gap-2 px-4 py-3 bg-blue-600/20 text-blue-300 rounded-xl hover:bg-blue-600 hover:text-white transition-all border border-blue-500/30 text-xs font-mono uppercase tracking-wider"
+                  >
+                    <FiDownload size={18} />
+                    <span>Download APK</span>
+                  </a>
+                )}
               </div>
             </div>
           </motion.div>

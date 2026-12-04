@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "framer-motion";
-import emailjs from "@emailjs/browser";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FiSend, FiUser, FiMail, FiMessageSquare, FiActivity, FiShield } from "react-icons/fi";
@@ -108,53 +107,63 @@ const Contact = () => {
   }, [loaded]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const RECIPIENT_EMAIL = "adithyannn.adhi@gmail.com";
+
+  const sendViaFormSubmit = async ({ name, email, message }) => {
+    const response = await fetch(`https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        message,
+        _subject: `Portfolio Contact from ${name}`,
+        _replyto: email,
+        _template: "table",
+        _captcha: "false",
+      }),
+    });
+
+    const result = await response.json().catch(() => null);
+    if (!response.ok || result?.success === "false" || result?.success === false) {
+      const error = new Error(result?.message || `FormSubmit failed with status ${response.status}`);
+      error.needsActivation = Boolean(result?.message && /activat/i.test(result.message));
+      throw error;
+    }
+  };
 
   const sendEmail = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
+
+    const formData = new FormData(formRef.current);
+    const payload = {
+      name: String(formData.get("name") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      message: String(formData.get("message") || "").trim(),
+    };
+
+    if (!payload.name || !payload.email || !payload.message) {
+      toast.error("PLEASE_FILL_ALL_REQUIRED_FIELDS");
+      return;
+    }
+
     setIsSubmitting(true);
-
-    const publicKey = "0GSfZwE2fSCw9lqcZ";
-    const serviceId = "service_ezep6zg";
-    const templateId = "template_6fbergt";
-
     try {
-      emailjs.init({ publicKey });
-
-      await emailjs.sendForm(
-        serviceId,
-        templateId,
-        formRef.current,
-        { publicKey }
-      );
+      await sendViaFormSubmit(payload);
       toast.success("TRANSMISSION_COMPLETE 🚀");
       formRef.current.reset();
-    } catch (err1) {
-      console.warn("sendForm failed, attempting send fallback...", err1);
-      try {
-        const formData = new FormData(formRef.current);
-        const name = formData.get("name") || "";
-        const email = formData.get("email") || "";
-        const message = formData.get("message") || "";
-
-        await emailjs.send(
-          serviceId,
-          templateId,
-          {
-            name,
-            from_name: name,
-            email,
-            from_email: email,
-            reply_to: email,
-            message,
-          },
-          { publicKey }
-        );
-        toast.success("TRANSMISSION_COMPLETE 🚀");
-        formRef.current.reset();
-      } catch (err2) {
-        console.error("EmailJS transmission error:", err2);
-        toast.error("CONNECTION_FAILURE ❌");
+    } catch (err) {
+      console.error("Email transmission error:", err);
+      if (err.needsActivation) {
+        toast.info(`Check ${RECIPIENT_EMAIL} and click 'Activate Form' to enable submissions.`, {
+          autoClose: 8000,
+        });
+      } else {
+        toast.error(err.message || "CONNECTION_FAILURE ❌");
       }
     } finally {
       setIsSubmitting(false);
@@ -261,9 +270,10 @@ const Contact = () => {
               onSubmit={sendEmail}
               className="bg-white/[0.03] backdrop-blur-md border border-white/10 p-6 sm:p-10 md:p-14 rounded-none shadow-[0_20px_50px_rgba(0,0,0,0.5)] space-y-10 group"
             >
+              <input type="hidden" name="to_email" value={RECIPIENT_EMAIL} />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                 <div className="space-y-3">
-                  <label className="text-[9px] font-mono font-bold uppercase tracking-[0.3em] text-cyan-500/50 block ml-1">IDENT_SIGNATURE</label>
+                  <label className="text-[9px] font-mono font-bold uppercase tracking-[0.3em] text-cyan-500/50 block ml-1">CANDIDATE NAME</label>
                   <input
                     name="name"
                     type="text"
@@ -285,7 +295,7 @@ const Contact = () => {
               </div>
 
               <div className="space-y-3">
-                <label className="text-[9px] font-mono font-bold uppercase tracking-[0.3em] text-cyan-500/50 block ml-1">DATA_PAYLOAD</label>
+                <label className="text-[9px] font-mono font-bold uppercase tracking-[0.3em] text-cyan-500/50 block ml-1">SUBMISSION FORM</label>
                 <textarea
                   name="message"
                   placeholder="INPUT_TRANSMISSION..."
